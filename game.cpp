@@ -63,6 +63,12 @@ int main() {
     bool useAaronsAlt = (j == 1);  // use strategy 2 if j is 1
     int wins[3] = {0, 0, 0};  // index 0 is for Aaron, index 1 is for Bob, index 2 is for Charlie
     cout << endl << "Ready to test strategy " << j + 1 << " (run " << TOTAL_DUELS << " duels):" << endl;
+    if (useAaronsAlt) {
+      cout << "Aaron intentionally misses his first shot, then shoots at the most accurate shooter alive." << endl;
+    }
+    else {
+      cout << "Aaron shoots at the most accurate shooter alive." << endl;
+    }
     for (int i = 0; i < TOTAL_DUELS; i++) {
       wins[duel(useAaronsAlt) - 1]++;
     }
@@ -79,9 +85,11 @@ int main() {
 
   if (aaronWinsByStrategy[0] > aaronWinsByStrategy[1]) {
     cout << endl << "Strategy 1 is better than strategy 2." << endl;
+    cout << "Aaron should shoot at the most accurate shooter at the start." << endl;
   }
   else { 
     cout << endl << "Strategy 2 is better than strategy 1." << endl;
+    cout << "Aaron should throw away his shot." << endl;
   }
 
   return 0;
@@ -215,95 +223,130 @@ void testAtLeastTwoAlive() {
 }
 
 void testAaronShoots() {
-  cout << "Unit Testing 2: Function - aaronShoots(bAlive, cAlive)" << endl;
-  
+  cout << "Unit Testing 2: Function aaronShoots (Strategy 1)(bAlive, cAlive)" << endl;
+
   bool bAlive = true, cAlive = true;
   cout << "\tCase 1: Bob alive, Charlie alive" << endl;
+  cout << "\t\tAaron is shooting at Charlie" << endl;
   aaronShoots(bAlive, cAlive);
-  assert(bAlive == true);    // Charlie should be targeted
+  if (cAlive) cout << "\t\tAaron misses." << endl;
+  else cout << "\t\tCharlie is dead." << endl;
+  assert(bAlive == true);    // Charlie should be targeted, so Bob is never hit
   cout << "\tCase passed" << endl;
 
   bAlive = false, cAlive = true;
   cout << "\tCase 2: Bob dead, Charlie alive" << endl;
+  cout << "\t\tAaron is shooting at Charlie" << endl;
   aaronShoots(bAlive, cAlive);
-  assert(bAlive == false);   // Charlie should be targeted
+  if (cAlive) cout << "\t\tAaron misses." << endl;
+  else cout << "\t\tCharlie is dead." << endl;
+  assert(bAlive == false);   // Bob stays dead
   cout << "\tCase passed" << endl;
 
   bAlive = true, cAlive = false;
   cout << "\tCase 3: Bob alive, Charlie dead" << endl;
+  cout << "\t\tAaron is shooting at Bob" << endl;
   aaronShoots(bAlive, cAlive);
-  assert(cAlive == false);   // Bob should be targeted
+  if (bAlive) cout << "\t\tAaron misses." << endl;
+  else cout << "\t\tBob is dead." << endl;
+  assert(cAlive == false);   // Charlie stays dead
   cout << "\tCase passed" << endl;
 }
 
 void testAltAaronShoots() {
-  cout << "Unit Testing 3: Function - altAaronShoots(bAlive, cAlive, timesGone)" << endl;
+  cout << "Unit Testing 3: Function altAaronShoots (Strategy 2)(bAlive, cAlive, timesGone)" << endl;
 
   bool bAlive = true, cAlive = true;
-  cout << "\tCase 1: Bob alive, Charlie alive, timesGone = 0" << endl;
+  cout << "\tCase 1: Bob alive, Charlie alive, Aaron's first shot" << endl;
+  cout << "\t\tAaron intentionally misses his first shot" << endl;
   altAaronShoots(bAlive, cAlive, 0);
-  assert(bAlive == true && cAlive == true); // Should intentionally miss
+  cout << "\t\tBoth Bob and Charlie are alive." << endl;
+  assert(bAlive == true && cAlive == true);  // nobody can be hit
   cout << "\tCase passed" << endl;
 
   bAlive = true, cAlive = true;
-  cout << "\tCase 2: Bob alive, Charlie alive, timesGone = 1" << endl;
+  cout << "\tCase 2: Bob alive, Charlie alive, not Aaron's first shot" << endl;
+  cout << "\t\tAaron is shooting at Charlie" << endl;
   altAaronShoots(bAlive, cAlive, 1);
-  assert(bAlive == true); // Should shoot at Charlie
+  if (cAlive) cout << "\t\tAaron misses." << endl;
+  else cout << "\t\tCharlie is dead." << endl;
+  assert(bAlive == true);    // Charlie should be targeted, so Bob is never hit
   cout << "\tCase passed" << endl;
 
   bAlive = false, cAlive = true;
-  cout << "\tCase 3: Bob dead, Charlie alive, timesGone = 1" << endl;
+  cout << "\tCase 3: Bob dead, Charlie alive, not Aaron's first shot" << endl;
+  cout << "\t\tAaron is shooting at Charlie" << endl;
   altAaronShoots(bAlive, cAlive, 1);
-  assert(bAlive == false); // Should shoot at Charlie, other bool is false
+  if (cAlive) cout << "\t\tAaron misses." << endl;
+  else cout << "\t\tCharlie is dead." << endl;
+  assert(bAlive == false);   // Bob stays dead
   cout << "\tCase passed" << endl;
 
   bAlive = true, cAlive = false;
-  cout << "\tCase 4: Bob alive, Charlie dead, timesGone = 1" << endl;
+  cout << "\tCase 4: Bob alive, Charlie dead, not Aaron's first shot" << endl;
+  cout << "\t\tAaron is shooting at Bob" << endl;
   altAaronShoots(bAlive, cAlive, 1);
-  assert(cAlive == false); // Should shoot at Bob, other bool is false
+  if (bAlive) cout << "\t\tAaron misses." << endl;
+  else cout << "\t\tBob is dead." << endl;
+  assert(cAlive == false);   // Charlie stays dead
   cout << "\tCase passed" << endl;
 }
 
 void testBobShoots() {
-  cout << "Unit Testing 4: Function - bobShoots(aAlive, cAlive)" << endl;
+  cout << "Unit Testing 4: Function bobShoots(aAlive, cAlive)" << endl;
 
   bool aAlive = true, cAlive = true;
   cout << "\tCase 1: Aaron alive, Charlie alive" << endl;
+  cout << "\t\tBob is shooting at Charlie" << endl;
   bobShoots(aAlive, cAlive);
-  assert(aAlive == true);    // Charlie should be targeted
+  if (cAlive) cout << "\t\tBob misses." << endl;
+  else cout << "\t\tCharlie is dead." << endl;
+  assert(aAlive == true);    // Charlie should be targeted, so Aaron is never hit
   cout << "\tCase passed" << endl;
 
   aAlive = false, cAlive = true;
   cout << "\tCase 2: Aaron dead, Charlie alive" << endl;
+  cout << "\t\tBob is shooting at Charlie" << endl;
   bobShoots(aAlive, cAlive);
-  assert(aAlive == false);   // Charlie should be targeted
+  if (cAlive) cout << "\t\tBob misses." << endl;
+  else cout << "\t\tCharlie is dead." << endl;
+  assert(aAlive == false);   // Aaron stays dead
   cout << "\tCase passed" << endl;
 
   aAlive = true, cAlive = false;
   cout << "\tCase 3: Aaron alive, Charlie dead" << endl;
+  cout << "\t\tBob is shooting at Aaron" << endl;
   bobShoots(aAlive, cAlive);
-  assert(cAlive == false);   // Aaron should be targeted
+  if (aAlive) cout << "\t\tBob misses." << endl;
+  else cout << "\t\tAaron is dead." << endl;
+  assert(cAlive == false);   // Charlie stays dead
   cout << "\tCase passed" << endl;
 }
 
 void testCharlieShoots() {
-  cout << "Unit Testing 5: Function - charlieShoots(aAlive, bAlive)" << endl;
+  cout << "Unit Testing 5: Function charlieShoots(aAlive, bAlive)" << endl;
 
   bool aAlive = true, bAlive = true;
   cout << "\tCase 1: Aaron alive, Bob alive" << endl;
+  cout << "\t\tCharlie is shooting at Bob" << endl;
   charlieShoots(aAlive, bAlive);
-  assert(bAlive == false);   // Bob should be targeted
+  cout << "\t\tBob is dead." << endl;
+  assert(aAlive == true && bAlive == false);  // Charlie never misses
   cout << "\tCase passed" << endl;
 
   aAlive = false, bAlive = true;
   cout << "\tCase 2: Aaron dead, Bob alive" << endl;
+  cout << "\t\tCharlie is shooting at Bob" << endl;
   charlieShoots(aAlive, bAlive);
-  assert(bAlive == false);   // Bob should be targeted
+  cout << "\t\tBob is dead." << endl;
+  assert(bAlive == false);
   cout << "\tCase passed" << endl;
 
   aAlive = true, bAlive = false;
   cout << "\tCase 3: Aaron alive, Bob dead" << endl;
+  cout << "\t\tCharlie is shooting at Aaron" << endl;
   charlieShoots(aAlive, bAlive);
-  assert(aAlive == false);   // Aaron should be targeted
+  cout << "\t\tAaron is dead." << endl;
+  assert(aAlive == false);
   cout << "\tCase passed" << endl;
 }
